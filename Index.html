@@ -1,1 +1,147 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My JARVIS</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050b16;
+  color: #00d9ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.container {
+  width: 100%;
+  max-width: 450px;
+  text-align: center;
+  border: 1px solid #00d9ff66;
+  border-radius: 20px;
+  padding: 30px 20px;
+  box-shadow: 0 0 30px #00d9ff22;
+}
+h1 { letter-spacing: 8px; }
+#status { color: #9bbbc9; margin: 20px 0; }
+.circle {
+  width: 170px;
+  height: 170px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 30px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 55px;
+  box-shadow: 0 0 30px #00d9ff55;
+}
+button {
+  background: #00d9ff;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 25px;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 8px;
+  color: #00121b;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #00d9ff;
+  background: #101d2b;
+  color: white;
+  margin-top: 15px;
+}
+#reply {
+  color: white;
+  margin-top: 20px;
+  min-height: 50px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="circle">◉</div>
+
+<p id="status">Systems online</p>
+
+<button onclick="startListening()">🎤 TALK TO JARVIS</button>
+
+<input id="command" placeholder="Type a command...">
+<button onclick="processCommand()">SEND</button>
+
+<div id="reply">Awaiting your command...</div>
+</div>
+
+<script>
+const statusText = document.getElementById("status");
+const reply = document.getElementById("reply");
+
+function speak(text) {
+  reply.innerText = text;
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-GB";
+  speechSynthesis.speak(speech);
+}
+
+function processCommand() {
+  const command = document.getElementById("command").value.toLowerCase();
+
+  if (command.includes("hello")) {
+    speak("Hello. How can I help you?");
+  } else if (command.includes("time")) {
+    speak("The time is " + new Date().toLocaleTimeString());
+  } else if (command.includes("date")) {
+    speak("Today is " + new Date().toDateString());
+  } else if (command.includes("youtube")) {
+    speak("Opening YouTube");
+    window.open("https://youtube.com", "_blank");
+  } else if (command.includes("google")) {
+    speak("Opening Google");
+    window.open("https://google.com", "_blank");
+  } else if (command.includes("how are you")) {
+    speak("I'm functioning perfectly. Thank you.");
+  } else {
+    speak("I don't know that command yet.");
+  }
+  document.getElementById("command").value = "";
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speak("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-GB";
+  recognition.onstart = () => statusText.innerText = "Listening...";
+  recognition.onend = () => statusText.innerText = "Systems online";
+  recognition.onresult = event => {
+    document.getElementById("command").value =
+      event.results[0][0].transcript;
+    processCommand();
+  };
+  recognition.onerror = () => speak("I couldn't hear you. Please try again.");
+  recognition.start();
+}
+</script>
+</body>
+</html>
+
